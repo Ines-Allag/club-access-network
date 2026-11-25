@@ -1,3 +1,5 @@
+SET search_path TO club;
+
 -- ---------------------------------------------------------------------
 -- 1. PERSONNEL, COACH ET RECEPTIONNISTE
 -- ---------------------------------------------------------------------
@@ -16,9 +18,9 @@ INSERT INTO coach (id_pers, specialite, date_certif, niveau_experience) VALUES
 (11200451, 'Musculation', '2012-02-22', 'expert'),
 (11200453, 'Yoga', '2019-06-10', 'confirmé'),
 (11200455, 'Pilates', '2020-11-14', 'intermédiaire'),
-(11200456, 'Boxe', '2015-03-30', 'expert'),
+(11200456, 'Cross-training', '2015-03-30', 'expert'),
 (11200458, 'Cross-training', '2025-05-12', 'débutant'),
-(11200459, 'Zumba', '2022-08-19', 'intermédiaire');
+(11200459, 'Fitness', '2022-08-19', 'intermédiaire');
 
 INSERT INTO receptionniste (id_pers, num_poste) VALUES
 (11200452, 1),
@@ -29,11 +31,11 @@ INSERT INTO receptionniste (id_pers, num_poste) VALUES
 -- 2. SALLE ET COURS
 -- ---------------------------------------------------------------------
 INSERT INTO salle (id_salle, nom_salle, type_salle, capacite, superficie) OVERRIDING SYSTEM VALUE VALUES
-(1, 'Salle Zen', 'Studio bien-être', 25, 60.00),
+(1, 'Salle Zen', 'Bien-être', 25, 60.00),
 (2, 'Salle Force', 'Musculation', 40, 150.00),
 (3, 'Salle Cardio+', 'Cardio-training', 35, 120.50),
-(4, 'Studio Énergie', 'Cours collectifs', 30, 90.00),
-(5, 'Ring Alpha', 'Sports de combat', 16, 75.25);
+(4, 'Studio Énergie', 'Cours collectif', 30, 90.00),
+(5, 'Ring Alpha', 'Polyvalente', 16, 75.25);
 
 INSERT INTO cours (id_cours, nom, jour_semaine, niveau, capacite_max) OVERRIDING SYSTEM VALUE VALUES
 (1, 'Yoga débutant', 'Lundi', 'débutant', 20),
@@ -53,7 +55,7 @@ INSERT INTO entreprise_partenaire (id_entreprise, nom, siret, numero_adresse, ad
 INSERT INTO adherent (id_adherent, nom, prenom, genre, date_naissance, email, telephone, canal_contact_favoris, code_postal, ville, certif_medical_exp, photo, etat_badge, statut_admin, fin_penalite) VALUES
 ('K82mQ41R09ab', 'Bernard', 'Sophie', 'F', '1992-03-14', 'sophie.b@gmail.com', '0612457801', 'email', '95000', 'Cergy', '2027-06-15', NULL, 'Actif', 'actif', NULL),
 ('P19xZ7cL33wd', 'Lambert', 'Hugo', 'M', '1985-11-02', 'h.lambert@outlook.fr', '0678123490', 'telephone', '95300', 'Pontoise', NULL, NULL, 'Actif', 'actif', NULL),
-('TS5hNZv880ge', 'Roux', 'Karim', 'M', '1999-07-23', 'karim.roux@yahoo.fr', '0745098123', 'telephone', '78000', 'Versailles', '2027-01-30', NULL, 'Inactif', 'pénalisé', '2026-10-15'),
+('TS5hNZv880ge', 'Roux', 'Karim', 'M', '1999-07-23', 'karim.roux@yahoo.fr', '0745098123', 'telephone', '78000', 'Versailles', '2027-01-30', NULL, 'Inactif', 'pénalisé', '2026-12-31'),
 ('W03yD8sF71ik', 'Fontaine', 'Léa', 'F', '1978-05-30', 'lea.fontaine@mail.me', '0623908451', 'email', '75010', 'Paris', '2026-12-12', NULL, 'Actif', 'actif', NULL),
 ('562nC1gY480x', 'Haddad', 'Yasmine', 'F', '2003-04-18', 'y.haddad@gmail.com', '0689345012', 'email', '95800', 'Cergy', '2027-09-05', NULL, 'Actif', 'actif', NULL),
 ('M31rE6uH27tz', 'Petit', 'Nathan', 'M', '2005-01-09', 'nathan.p@hotmail.fr', '0756234109', 'telephone', '95520', 'Osny', NULL, NULL, 'Actif', 'actif', NULL),
@@ -70,7 +72,7 @@ INSERT INTO adherent_etudiant (id_adherent, mail_etudiant, etablissement, type_f
 INSERT INTO adherent_entreprise (id_adherent, type_contrat, expiration_eligibilite, id_entreprise) VALUES
 ('G47pL0wA92nc', 'CDI', '2028-12-31', '2C3D4E001'),
 ('H85zQ3dM16ys', 'CDD', '2027-06-30', '6H7J8K002'),
-('N26uJ8eT59kv', 'Intérim', NULL, '10N1P2Q03');
+('N26uJ8eT59kv', 'CDD', NULL, '10N1P2Q03');
 
 -- ---------------------------------------------------------------------
 -- 4. ABONNEMENT ET PAIEMENT
