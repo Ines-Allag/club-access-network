@@ -35,6 +35,7 @@ import os
 import re
 import socket
 import sys
+import math
 from datetime import datetime
  
 # ---------------------------------------------------------------------------
@@ -67,11 +68,17 @@ class ErreurProtocole(Exception):
 # puce » ; la borne 2 le relit. Le fichier sert de puce pour la simulation.
 # ---------------------------------------------------------------------------
 def ecrire_puce(chemin, valeur):
-    with open(chemin, "w", encoding="ascii") as f:
-        f.write(str(valeur))
+    """Écrit 0 ou 1 dans le fichier simulant la puce."""
+    if valeur not in (0, 1):
+        raise ErreurProtocole("Valeur invalide pour la puce : 0 ou 1 attendu.")
+    try:
+        with open(chemin, "w", encoding="ascii") as f:
+            f.write(str(valeur))
+    except OSError as e:
+        raise ErreurProtocole(f"Impossible d'écrire dans le fichier puce ({chemin}) : {e}")
     print(f"[puce] acces_etage = {valeur} écrit sur la puce ({chemin})")
- 
- 
+
+
 # ---------------------------------------------------------------------------
 # Couche réseau
 # ---------------------------------------------------------------------------
@@ -89,20 +96,32 @@ class Connexion:
         try:
             self.sock = socket.create_connection((self.host, self.port),
                                                  timeout=self.timeout)
-        except (socket.timeout, ConnectionRefusedError, OSError) as e:
+            self.sock.settimeout(self.timeout)
+            self.flux = self.sock.makefile("rb")
+        except (socket.timeout, OSError) as e:
+            if self.sock is not None:
+                try:
+                    self.sock.close()
+                except OSError:
+                    pass
+                self.sock = None
+            self.flux = None
             raise ErreurProtocole(
                 f"Impossible de joindre le serveur {self.host}:{self.port} ({e})")
-        self.sock.settimeout(self.timeout)
-        self.flux = self.sock.makefile("rb")
- 
+
     def echanger(self, message):
         """Envoie une commande et renvoie la réponse (une ligne, sans \\n)."""
+        if self.sock is None or self.flux is None:
+            raise ErreurProtocole("Aucune connexion active avec le serveur.")
         try:
-            self.sock.sendall((message + FIN_DE_LIGNE).encode(ENCODAGE))
+            donnees = (message + FIN_DE_LIGNE).encode(ENCODAGE)
+            self.sock.sendall(donnees)
             print(f"  borne  -> serveur : {message}")
             brut = self.flux.readline(TAILLE_MAX_LIGNE + 1)
         except socket.timeout:
             raise ErreurProtocole("Délai dépassé : le serveur ne répond pas.")
+        except UnicodeEncodeError:
+            raise ErreurProtocole("La commande contient des caractères non valides.")
         except OSError as e:
             raise ErreurProtocole(f"Connexion perdue ({e}).")
  
@@ -135,8 +154,8 @@ class Connexion:
             self.sock = None
             self.flux = None
             print("  (connexion fermée)")
- 
- 
+
+
 def decouper(reponse):
     """'ACCES_REFUSE motif=abonnement' -> ('ACCES_REFUSE', 'motif=abonnement')"""
     parties = reponse.split(" ", 1)
@@ -287,6 +306,12 @@ def main():
                         help="fichier simulant la puce de l'adhérent")
     args = parser.parse_args()
  
+    if not args.host.strip():
+        parser.error("host ne doit pas être vide")
+    if not 1 <= args.port <= 65535:
+        parser.error("port doit être compris entre 1 et 65535")
+    if not math.isfinite(args.timeout) or args.timeout <= 0:
+        parser.error("timeout doit être un nombre strictement positif")
     if args.borne <= 0:
         parser.error("id_borne doit être un entier > 0")
  
