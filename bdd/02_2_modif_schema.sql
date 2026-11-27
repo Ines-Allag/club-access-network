@@ -46,4 +46,29 @@ ALTER TABLE seance    ADD CONSTRAINT seance_id_coach_fkey
 ALTER TABLE qualifier ADD CONSTRAINT qualifier_id_pers_coach_fkey
     FOREIGN KEY (id_pers_coach) REFERENCES coach(id_pers) ON DELETE CASCADE ON UPDATE CASCADE;
 
+ALTER TABLE abonnement
+    ADD COLUMN date_paiement DATE,
+    ADD COLUMN montant       NUMERIC(6,2),
+    ADD COLUMN mode_paiement mode_paiement_enum;
+
+UPDATE abonnement a
+   SET date_paiement = p.date_paiement, montant = p.montant, mode_paiement = p.mode_paiement
+  FROM paiement p
+ WHERE p.id_abonnement = a.id_abonnement;
+
+
+DROP TABLE paiement;
+
+ALTER TABLE abonnement
+    ALTER COLUMN date_paiement SET NOT NULL,
+    ALTER COLUMN montant       SET NOT NULL,
+    ALTER COLUMN mode_paiement SET NOT NULL,
+    ADD CONSTRAINT abonnement_date_paiement_check CHECK (date_paiement <= CURRENT_DATE),
+    -- Le montant dépend maintenant du type de l'abonnement, dans la même ligne : une CHECK suffit.
+    ADD CONSTRAINT chk_montant_tarif CHECK (
+           (type_abonnement = 'mensuel'     AND montant IN (29.90,  ROUND(29.90  * (1 - 0.20), 2), ROUND(29.90  * (1 - 0.10), 2)))
+        OR (type_abonnement = 'trimestriel' AND montant IN (79.90,  ROUND(79.90  * (1 - 0.20), 2), ROUND(79.90  * (1 - 0.10), 2)))
+        OR (type_abonnement = 'annuel'      AND montant IN (299.90, ROUND(299.90 * (1 - 0.20), 2), ROUND(299.90 * (1 - 0.10), 2)))
+    );
+
 COMMIT;
