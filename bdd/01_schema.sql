@@ -122,6 +122,16 @@ CREATE TABLE adherent_etudiant (
     )
 );
 
+CREATE TABLE utilisateur_web (
+    id_utilisateur INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    email          VARCHAR(320) NOT NULL UNIQUE
+                   CHECK (email ~ '^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$'),
+    mot_de_passe_hache VARCHAR(128) NOT NULL,
+    id_adherent CHAR(12) UNIQUE NOT NULL,
+    CONSTRAINT fk_utilisateur_adherent
+        FOREIGN KEY (id_adherent) REFERENCES adherent(id_adherent) ON DELETE CASCADE
+);
+
 CREATE TABLE adherent_entreprise (
     id_adherent            CHAR(12)           PRIMARY KEY
                            REFERENCES adherent(id_adherent) ON DELETE CASCADE ON UPDATE CASCADE,
