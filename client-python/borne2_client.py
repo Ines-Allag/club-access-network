@@ -4,10 +4,10 @@
 Client réseau - Borne de type 2 : salle de séance (Club de Sport)
  
 Protocole applicatif (rapport, sections 7 et 8) transporté en TCP :
-la borne envoie une commande, attend la réponse du serveur, puis envoie
+la borne envoie une commande, attend la réponse du serveur-java, puis envoie
 la commande suivante.
  
-Messages gérés (borne -> serveur)      Réponses possibles du serveur
+Messages gérés (borne -> serveur-java)      Réponses possibles du serveur-java
 -------------------------------------  ---------------------------------------------
 IDENTIFIER idBorne                     BORNE_OK | BORNE_INCONNUE | BORNE_INACTIVE
 ENTREE_SALLE id_adherent               SALLE_AUTORISEE | SALLE_REFUSEE
@@ -35,9 +35,9 @@ import sys
  
 # ---------------------------------------------------------------------------
 # Paramètres de connexion
-# L'adresse et le port du serveur ne figurent pas dans le rapport :
+# L'adresse et le port du serveur-java ne figurent pas dans le rapport :
 # valeurs par défaut à adapter (options --host / --port) pour correspondre
-# au serveur Java.
+# au serveur-java Java.
 # ---------------------------------------------------------------------------
 HOST_PAR_DEFAUT = "127.0.0.1"
 PORT_PAR_DEFAUT = 9000
@@ -80,7 +80,7 @@ def lire_puce(chemin):
 # Couche réseau
 # ---------------------------------------------------------------------------
 class Connexion:
-    """Connexion TCP vers le serveur applicatif, échange ligne par ligne."""
+    """Connexion TCP vers le serveur-java applicatif, échange ligne par ligne."""
  
     def __init__(self, host, port, timeout):
         self.host = host
@@ -95,7 +95,7 @@ class Connexion:
                                                  timeout=self.timeout)
         except (socket.timeout, ConnectionRefusedError, OSError) as e:
             raise ErreurProtocole(
-                f"Impossible de joindre le serveur {self.host}:{self.port} ({e})")
+                f"Impossible de joindre le serveur-java {self.host}:{self.port} ({e})")
         self.sock.settimeout(self.timeout)
         self.flux = self.sock.makefile("rb")
  
@@ -103,15 +103,15 @@ class Connexion:
         """Envoie une commande et renvoie la réponse (une ligne, sans \\n)."""
         try:
             self.sock.sendall((message + FIN_DE_LIGNE).encode(ENCODAGE))
-            print(f"  borne  -> serveur : {message}")
+            print(f"  borne  -> serveur-java : {message}")
             brut = self.flux.readline(TAILLE_MAX_LIGNE + 1)
         except socket.timeout:
-            raise ErreurProtocole("Délai dépassé : le serveur ne répond pas.")
+            raise ErreurProtocole("Délai dépassé : le serveur-java ne répond pas.")
         except OSError as e:
             raise ErreurProtocole(f"Connexion perdue ({e}).")
  
         if not brut:
-            raise ErreurProtocole("Le serveur a fermé la connexion.")
+            raise ErreurProtocole("Le serveur-java a fermé la connexion.")
         if len(brut) > TAILLE_MAX_LIGNE or not brut.endswith(b"\n"):
             raise ErreurProtocole("Réponse invalide (trop longue ou incomplète).")
         try:
@@ -120,7 +120,7 @@ class Connexion:
             raise ErreurProtocole("Réponse invalide (encodage).")
         if not reponse:
             raise ErreurProtocole("Réponse vide.")
-        print(f"  serveur -> borne  : {reponse}")
+        print(f"  serveur-java -> borne  : {reponse}")
         return reponse
  
     def fermer(self):
@@ -179,7 +179,7 @@ def scenario_salle(conn, id_borne, fichier_puce):
     print(f"[puce] acces_etage = {acces_etage}")
  
     if acces_etage == 0:                        # scénario 1
-        print(">> Puce à 0 : porte de la salle fermée. Aucune demande envoyée au serveur.")
+        print(">> Puce à 0 : porte de la salle fermée. Aucune demande envoyée au serveur-java.")
         return
  
     # Puce à 1 : demande d'entrée dans la salle
