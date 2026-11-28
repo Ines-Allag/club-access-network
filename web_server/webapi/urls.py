@@ -18,6 +18,7 @@ from .views_abonnements import (
     confirmer_code,
     abonnements,
 )
+from .views_certificat import certificat
 
 
 urlpatterns = [
@@ -26,6 +27,7 @@ urlpatterns = [
     path("connexion/", connexion, name="connexion"),
     path("token/refresh/", rafraichir_token, name="token_refresh"),
     path("profil/", profil, name="profil"),
+    path("profil/certificat/", certificat, name="certificat"),
 
     path("seances/", liste_seances, name="liste_seances"),
     path("reservations/", creer_reservation, name="creer_reservation"),
