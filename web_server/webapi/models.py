@@ -183,3 +183,56 @@ class Reservation(models.Model):
     class Meta:
         managed = False
         db_table = "reserver"
+
+
+class Abonnement(models.Model):
+    id_abonnement = models.AutoField(primary_key=True)
+    type_abonnement = models.CharField(max_length=20)
+    date_debut = models.DateField()
+    date_fin = models.DateField()
+    statut = models.CharField(max_length=20, default="actif")
+    delai_grace_jours = models.IntegerField(default=7)
+    date_paiement = models.DateField()
+    montant = models.DecimalField(max_digits=10, decimal_places=2)
+    mode_paiement = models.CharField(max_length=20)
+    adherent = models.ForeignKey(
+        Adherent,
+        on_delete=models.CASCADE,
+        db_column="id_adherent",
+        related_name="abonnements",
+    )
+
+    class Meta:
+        managed = False
+        db_table = "abonnement"
+
+
+class EntreprisePartenaire(models.Model):
+    id_entreprise = models.CharField(primary_key=True, max_length=9)
+    nom = models.CharField(max_length=30)
+    echeance_partenariat = models.DateField()
+
+    class Meta:
+        managed = False
+        db_table = "entreprise_partenaire"
+
+
+class AdherentEntreprise(models.Model):
+    adherent = models.OneToOneField(
+        Adherent,
+        on_delete=models.CASCADE,
+        db_column="id_adherent",
+        primary_key=True,
+        related_name="lien_entreprise",
+    )
+    type_contrat = models.CharField(max_length=20)
+    expiration_eligibilite = models.DateField(null=True, blank=True)
+    entreprise = models.ForeignKey(
+        EntreprisePartenaire,
+        on_delete=models.PROTECT,
+        db_column="id_entreprise",
+    )
+
+    class Meta:
+        managed = False
+        db_table = "adherent_entreprise"

@@ -13,6 +13,11 @@ from .views_seances import (
     confirmer_reservation,
     annuler_reservation,
 )
+from .views_abonnements import (
+    envoyer_code,
+    confirmer_code,
+    abonnements,
+)
 
 
 urlpatterns = [
@@ -34,4 +39,8 @@ urlpatterns = [
         annuler_reservation,
         name="annuler_reservation",
     ),
+
+    path("verification/envoyer/", envoyer_code, name="envoyer_code"),
+    path("verification/confirmer/", confirmer_code, name="confirmer_code"),
+    path("abonnements/", abonnements, name="abonnements"),
 ]
