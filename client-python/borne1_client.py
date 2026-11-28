@@ -59,6 +59,7 @@ MOTIF_ID_ADHERENT = re.compile(r"^[A-Za-z0-9]{12}$")
  
  
 class ErreurProtocole(Exception):
+     #cest une exception personnalisee un probleme de reseau, saisie 
     """Réponse inattendue, vide, trop longue ou connexion perdue."""
  
  
@@ -68,12 +69,13 @@ class ErreurProtocole(Exception):
 # puce » ; la borne 2 le relit. Le fichier sert de puce pour la simulation.
 # ---------------------------------------------------------------------------
 def ecrire_puce(chemin, valeur):
+     #va ecrire 0 OU 1 dans le fichier qui simule la puce et refuse toute autre valeur  
     """Écrit 0 ou 1 dans le fichier simulant la puce."""
     if valeur not in (0, 1):
-        raise ErreurProtocole("Valeur invalide pour la puce : 0 ou 1 attendu.")
+        raise ErreurProtocole("Valeur invalide pour la puce : 0 ou 1 attendu.")#cets la que ca refuse 
     try:
-        with open(chemin, "w", encoding="ascii") as f:
-            f.write(str(valeur))
+        with open(chemin, "w", encoding="ascii") as f: #et cest la que ca va ouvrir le fichier f en mode write 
+            f.write(str(valeur)) # et ecrit la vameur qui est 0 ou 1
     except OSError as e:
         raise ErreurProtocole(f"Impossible d'écrire dans le fichier puce ({chemin}) : {e}")
     print(f"[puce] acces_etage = {valeur} écrit sur la puce ({chemin})")
@@ -85,7 +87,7 @@ def ecrire_puce(chemin, valeur):
 class Connexion:
     """Connexion TCP vers le serveur-java applicatif, échange ligne par ligne."""
  
-    def __init__(self, host, port, timeout):
+    def __init__(self, host, port, timeout): #initialisation des objets self veut dire lui meme 
         self.host = host
         self.port = port
         self.timeout = timeout
@@ -95,9 +97,9 @@ class Connexion:
     def ouvrir(self):
         try:
             self.sock = socket.create_connection((self.host, self.port),
-                                                 timeout=self.timeout)
-            self.sock.settimeout(self.timeout)
-            self.flux = self.sock.makefile("rb")
+                                                 timeout=self.timeout) #connexion TCP avec le serveur applocatif, et si ca reussi on range la socket dans sock 
+            self.sock.settimeout(self.timeout) #dans cette ligne on set le delai max pour les envois et receptions 
+            self.flux = self.sock.makefile("rb") #va lire la socket comme un fichier r pour read et b en binaire
         except (socket.timeout, OSError) as e:
             if self.sock is not None:
                 try:
@@ -108,14 +110,15 @@ class Connexion:
             self.flux = None
             raise ErreurProtocole(
                 f"Impossible de joindre le serveur-java {self.host}:{self.port} ({e})")
-
+                  #si le timeout a ete depasse, serveur eteint ou connexion echouee 
+                  #raise leve lerreur et il sera afficher dans le print dans fct lancer laffiche 
     def echanger(self, message):
         """Envoie une commande et renvoie la réponse (une ligne, sans \\n)."""
-        if self.sock is None or self.flux is None:
-            raise ErreurProtocole("Aucune connexion active avec le serveur-java.")
+        if self.sock is None or self.flux is None: #si ya oas de connexion (is none) 
+            raise ErreurProtocole("Aucune connexion active avec le serveur-java.") #yaura une erreur
         try:
             donnees = (message + FIN_DE_LIGNE).encode(ENCODAGE)
-            self.sock.sendall(donnees)
+            self.sock.sendall(donnees) # envoie des donnes en binaire 
             print(f"  borne  -> serveur-java : {message}")
             brut = self.flux.readline(TAILLE_MAX_LIGNE + 1)
         except socket.timeout:
