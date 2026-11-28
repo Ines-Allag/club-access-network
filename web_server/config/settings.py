@@ -29,9 +29,16 @@ if not SECRET_KEY:
     raise RuntimeError("SECRET_KEY est absente du fichier .env")
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.getenv("DEBUG", "False") == "True"
 
-ALLOWED_HOSTS = []
+
+
+def liste_env(nom, defaut):
+    """'a, b' -> ['a', 'b']"""
+    return [v.strip() for v in os.getenv(nom, defaut).split(",") if v.strip()]
+
+
+ALLOWED_HOSTS = liste_env("ALLOWED_HOSTS", "localhost,127.0.0.1")
 
 
 # Application definition
@@ -156,7 +163,12 @@ REST_FRAMEWORK = {
 }
 
 # Adresses du frontend autorisées à appeler l'API
-CORS_ALLOWED_ORIGINS = ["http://localhost:3000"]
+CORS_ALLOWED_ORIGINS = liste_env(
+    "CORS_ALLOWED_ORIGINS", "http://localhost:3000"
+)
+
+# Adresse du site, utilisée dans le lien de confirmation
+FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:3000")
 
 SIMPLE_JWT = {
     "USER_ID_FIELD": "id_utilisateur",
