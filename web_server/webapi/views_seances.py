@@ -172,7 +172,7 @@ def creer_reservation(request):
             seance=seance, adherent=adherent
         )
         reservation.statut = "en_attente"
-        reservation.date_reservation = timezone.now()
+        reservation.date_reservation = timezone.now().replace(microsecond=0)
         if existante:
             reservation.save(update_fields=["statut", "date_reservation"])
         else:
