@@ -11,10 +11,14 @@ from .models import (
 )
 
 
+GENRES = ["F", "M"]
+CANAUX = ["email", "telephone"]
+
+
 class InscriptionSerializer(serializers.Serializer):
     nom = serializers.CharField(max_length=100)
     prenom = serializers.CharField(max_length=100)
-    genre = serializers.CharField(max_length=30)
+    genre = serializers.ChoiceField(choices=GENRES)
     date_naissance = serializers.DateField()
     email = serializers.EmailField()
     mot_de_passe = serializers.CharField(
@@ -27,8 +31,8 @@ class InscriptionSerializer(serializers.Serializer):
         required=False,
         allow_blank=True,
     )
-    canal_contact_favoris = serializers.CharField(
-        max_length=30,
+    canal_contact_favoris = serializers.ChoiceField(
+        choices=CANAUX,
         required=False,
         allow_blank=True,
     )
@@ -44,12 +48,12 @@ class InscriptionSerializer(serializers.Serializer):
     )
 
     def validate_email(self, value):
-        if Adherent.objects.filter(email=value).exists():
+        if Adherent.objects.filter(email__iexact=value).exists():
             raise serializers.ValidationError(
                 "Un adhérent utilise déjà cette adresse e-mail."
             )
 
-        if UtilisateurWeb.objects.filter(email=value).exists():
+        if UtilisateurWeb.objects.filter(email__iexact=value).exists():
             raise serializers.ValidationError(
                 "Un compte utilise déjà cette adresse e-mail."
             )
@@ -62,13 +66,11 @@ class InscriptionSerializer(serializers.Serializer):
 
         adherent = Adherent.objects.create(**validated_data)
 
-        utilisateur = UtilisateurWeb.objects.create(
+        return UtilisateurWeb.objects.create(
             email=adherent.email,
             mot_de_passe_hache=make_password(mot_de_passe),
             adherent=adherent,
         )
-
-        return utilisateur
 
 
 class ConnexionSerializer(serializers.Serializer):
@@ -76,18 +78,15 @@ class ConnexionSerializer(serializers.Serializer):
     mot_de_passe = serializers.CharField(write_only=True)
 
     def validate(self, data):
-        email = data["email"]
-        mot_de_passe = data["mot_de_passe"]
+        utilisateur = (
+            UtilisateurWeb.objects
+            .select_related("adherent")
+            .filter(email__iexact=data["email"])
+            .first()
+        )
 
-        try:
-            utilisateur = UtilisateurWeb.objects.get(email=email)
-        except UtilisateurWeb.DoesNotExist:
-            raise serializers.ValidationError(
-                "E-mail ou mot de passe incorrect."
-            )
-
-        if not check_password(
-            mot_de_passe,
+        if not utilisateur or not check_password(
+            data["mot_de_passe"],
             utilisateur.mot_de_passe_hache,
         ):
             raise serializers.ValidationError(
@@ -96,6 +95,25 @@ class ConnexionSerializer(serializers.Serializer):
 
         data["utilisateur"] = utilisateur
         return data
+
+
+class ProfilModificationSerializer(serializers.ModelSerializer):
+    canal_contact_favoris = serializers.ChoiceField(
+        choices=CANAUX,
+        required=False,
+        allow_blank=True,
+    )
+
+    class Meta:
+        model = Adherent
+        fields = [
+            "prenom",
+            "nom",
+            "telephone",
+            "code_postal",
+            "ville",
+            "canal_contact_favoris",
+        ]
 
 
 class CoursSerializer(serializers.ModelSerializer):

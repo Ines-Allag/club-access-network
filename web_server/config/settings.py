@@ -22,7 +22,11 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-opd!rh6kiry(v=!k0=39j#=@a)$6f-!81^!ry+87f2j$r*@ryt'
+load_dotenv()
+
+SECRET_KEY = os.getenv("SECRET_KEY")
+if not SECRET_KEY:
+    raise RuntimeError("SECRET_KEY est absente du fichier .env")
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
@@ -40,12 +44,14 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'rest_framework',
+    'corsheaders',
     'webapi',
 ]
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
+    'corsheaders.middleware.CorsMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
@@ -75,7 +81,6 @@ WSGI_APPLICATION = 'config.wsgi.application'
 
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
-load_dotenv()
 
 database_url = os.getenv("DATABASE_URL")
 if not database_url:
@@ -147,7 +152,11 @@ REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [
         "webapi.authentication.UtilisateurWebJWTAuthentication",
     ],
+    "EXCEPTION_HANDLER": "webapi.exceptions.format_erreurs",
 }
+
+# Adresses du frontend autorisées à appeler l'API
+CORS_ALLOWED_ORIGINS = ["http://localhost:3000"]
 
 SIMPLE_JWT = {
     "USER_ID_FIELD": "id_utilisateur",

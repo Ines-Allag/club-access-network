@@ -4,6 +4,7 @@ from .views import (
     accueil_api,
     inscription,
     connexion,
+    rafraichir_token,
     profil,
     liste_seances,
     reserver_seance,
@@ -15,6 +16,7 @@ urlpatterns = [
     path("", accueil_api, name="accueil_api"),
     path("inscription/", inscription, name="inscription"),
     path("connexion/", connexion, name="connexion"),
+    path("token/refresh/", rafraichir_token, name="token_refresh"),
     path("profil/", profil, name="profil"),
 
     path("seances/", liste_seances, name="liste_seances"),
