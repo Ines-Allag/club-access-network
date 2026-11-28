@@ -1,5 +1,5 @@
 import unicodedata
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone as fuseaux
 from zoneinfo import ZoneInfo
 
 from django.conf import settings
@@ -34,13 +34,21 @@ def simplifier(texte):
     return "".join(c for c in texte if not unicodedata.combining(c))
 
 
+def date_utc(reservation):
+    """La colonne est sans fuseau horaire : les dates y sont en UTC."""
+    date = reservation.date_reservation
+    if timezone.is_naive(date):
+        date = date.replace(tzinfo=fuseaux.utc)
+    return date
+
+
 def statut_api(reservation):
     """Statut au format du frontend. Une attente périmée compte comme annulée."""
     statut = simplifier(reservation.statut)
     if statut.startswith("confirm"):
         return "confirmée"
     if "attente" in statut:
-        if timezone.now() - reservation.date_reservation < DUREE_LIEN:
+        if timezone.now() - date_utc(reservation) < DUREE_LIEN:
             return "en_attente"
     return "annulée"
 
@@ -163,14 +171,18 @@ def creer_reservation(request):
         reservation = existante or Reservation(
             seance=seance, adherent=adherent
         )
-        reservation.statut = "EN_ATTENTE"
+        reservation.statut = "en_attente"
         reservation.date_reservation = timezone.now()
-        reservation.save()
+        if existante:
+            reservation.save(update_fields=["statut", "date_reservation"])
+        else:
+            reservation.save(force_insert=True)
 
         token = signing.dumps(
             {
-                "id": reservation.id_reservation,
-                "date": reservation.date_reservation.isoformat(),
+                "seance": seance.id_seance,
+                "adherent": adherent.id_adherent,
+                "date": date_utc(reservation).isoformat(),
             },
             salt=SEL,
         )
@@ -207,7 +219,10 @@ def confirmer_reservation(request):
     with transaction.atomic():
         reservation = (
             Reservation.objects.select_for_update()
-            .filter(id_reservation=contenu["id"])
+            .filter(
+                seance_id=contenu["seance"],
+                adherent_id=contenu["adherent"],
+            )
             .first()
         )
 
@@ -216,11 +231,11 @@ def confirmer_reservation(request):
         if (
             not reservation
             or statut_api(reservation) != "en_attente"
-            or reservation.date_reservation.isoformat() != contenu["date"]
+            or date_utc(reservation).isoformat() != contenu["date"]
         ):
             return erreur(LIEN_INVALIDE)
 
-        reservation.statut = "CONFIRMEE"
+        reservation.statut = "confirmée"
         reservation.save(update_fields=["statut"])
 
     seance = reservation.seance
@@ -245,7 +260,7 @@ def annuler_reservation(request, id_seance):
     if not reservation or not est_active(reservation):
         return erreur("Aucune réservation active trouvée.", 404)
 
-    reservation.statut = "ANNULEE"
+    reservation.statut = "annulée"
     reservation.save(update_fields=["statut"])
 
     return Response({"ok": True})
