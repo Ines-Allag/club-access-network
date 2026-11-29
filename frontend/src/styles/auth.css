@@ -1,0 +1,43 @@
+.auth-page { display: grid; grid-template-columns: .9fr 1.1fr; min-height: 900px; padding-top: var(--nav-h); }
+
+.auth-visual {
+  display: flex; align-items: flex-end; padding: 72px;
+  background:
+    linear-gradient(0deg, rgb(0 0 0 / 85%), rgb(0 0 0 / 18%)),
+    url("/images/stronger-hero.png") 70% center / cover no-repeat,
+    var(--card-dark);
+}
+.auth-visual h1 { margin: 26px 0; font-size: clamp(42px, 4.5vw, 64px); }
+.auth-visual ul { display: grid; gap: 9px; }
+.auth-visual li { display: flex; align-items: center; gap: 12px; }
+
+.auth-form-wrap { display: grid; place-items: center; padding: 70px max(30px, 8vw); background: var(--bg-alt); }
+.auth-form { width: min(100%, 580px); }
+.auth-form h2 { margin-bottom: 14px; }
+.auth-form > .muted { margin-bottom: 32px; }
+.auth-switch { margin: 26px 0 0; text-align: center; }
+.auth-switch a { color: var(--accent); font-weight: 700; }
+
+.wizard-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 8px 0 22px; }
+
+.strength { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin: -10px 0 18px; }
+.strength span { height: 4px; border-radius: 4px; background: #444; transition: background var(--ease); }
+.strength small { grid-column: span 4; color: var(--muted); font-size: 12px; }
+.strength[data-score="1"] span:nth-child(-n + 1) { background: var(--error); }
+.strength[data-score="2"] span:nth-child(-n + 2) { background: var(--warning); }
+.strength[data-score="3"] span:nth-child(-n + 3) { background: var(--accent); }
+.strength[data-score="4"] span { background: var(--success); }
+
+@media (max-width: 900px) {
+  .auth-page { grid-template-columns: 1fr; }
+  .auth-visual { min-height: 520px; padding: 40px 24px; }
+  .auth-form-wrap { padding: 64px 24px; }
+}
+
+@media (max-width: 560px) {
+  .auth-page { padding-top: 68px; }
+  .auth-visual { min-height: 440px; }
+  .auth-visual h1 { font-size: 42px; }
+  .auth-form-wrap { padding-inline: 18px; }
+  .wizard-actions .button { flex: 1; }
+}

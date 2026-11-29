@@ -44,7 +44,14 @@ final class Base {
     }
 
     /** Étape 1 : ouverture d'une connexion. L'appelant la ferme (étape 5) avec try-with-resources. */
-    static Connection ouvrir() throws SQLException {
-        return DriverManager.getConnection(url(), UTILISATEUR, MOT_DE_PASSE);
+        static Connection ouvrir() throws SQLException {
+        Connection cx = DriverManager.getConnection(url(), UTILISATEUR, MOT_DE_PASSE);
+        try (java.sql.Statement st = cx.createStatement()) {
+            st.execute("SET TIME ZONE 'Europe/Paris'");
+        } catch (SQLException e) {
+            cx.close();
+            throw e;
+        }
+        return cx;
     }
 }

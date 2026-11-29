@@ -1,0 +1,77 @@
+/* ==========================================================
+   STRONGER – Member profile (/profil)
+   ========================================================== */
+.profile-head {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px;
+  padding: 132px 0 36px;
+}
+.profile-id { display: flex; align-items: center; gap: 20px; }
+.profile-id h1 { margin: 8px 0 4px; font-size: clamp(30px, 3.4vw, 44px); }
+.profile-id p { margin: 0; }
+.avatar-xl {
+  display: grid; width: 78px; height: 78px; place-items: center; flex-shrink: 0;
+  border-radius: 50%; background: var(--accent); color: #000; font-size: 28px; font-weight: 900;
+}
+
+/* ---------- Summary strip ---------- */
+.summary-strip {
+  display: grid; grid-template-columns: repeat(4, 1fr); margin-bottom: 24px;
+  border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); overflow: hidden;
+}
+.summary-strip > div { padding: 22px 24px; border-right: 1px solid var(--border); }
+.summary-strip > div:last-child { border-right: 0; }
+.summary-strip span { display: block; color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.summary-strip strong { display: block; margin: 8px 0 4px; font-size: 18px; }
+.summary-strip a { display: inline-block; margin-top: 6px; color: var(--accent); font-size: 13px; font-weight: 700; }
+
+/* ---------- Main two-column layout ---------- */
+.profile-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr); gap: 24px; align-items: start; padding-bottom: 100px; }
+.profile-aside { display: grid; gap: 20px; }
+
+/* Personal info definition list */
+.info-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px 28px; }
+.info-grid dt { color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.info-grid dd { margin: 5px 0 0; color: #fff; font-size: 15px; }
+
+/* Subscription card */
+.sub-card { border-color: #cbd900; background: var(--accent); color: #000; }
+.sub-card__top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+.sub-card h3 { margin: 0 0 6px; color: #000; }
+.sub-card p { color: #222; }
+.sub-card .progress-label, .sub-card .progress-label strong { color: #000; }
+.sub-card .progress { background: rgb(0 0 0 / 18%); }
+.sub-card .progress span { background: #000; }
+.sub-card--empty { border-style: dashed; }
+.sub-card--empty h3 { margin: 14px 0 8px; }
+
+/* Next booked session */
+.next-session { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+.next-session h4 { margin: 8px 0 4px; font-size: 20px; }
+.next-session p { margin: 0; font-size: 14px; }
+.next-session__actions { display: flex; gap: 8px; }
+
+/* Medical certificate file input */
+.cert-file-input { display: none; }
+
+/* Subscription history table */
+.table-wrap { overflow-x: auto; }
+.table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.table th { padding: 12px 14px; border-bottom: 1px solid var(--border); color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .1em; text-align: left; text-transform: uppercase; }
+.table td { padding: 14px; border-bottom: 1px solid #2f2f2f; }
+.table tr:last-child td { border-bottom: 0; }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 960px) {
+  .summary-strip { grid-template-columns: repeat(2, 1fr); }
+  .summary-strip > div:nth-child(2) { border-right: 0; }
+  .summary-strip > div:nth-child(1), .summary-strip > div:nth-child(2) { border-bottom: 1px solid var(--border); }
+  .profile-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 560px) {
+  .profile-head { padding: 108px 0 26px; }
+  .summary-strip { grid-template-columns: 1fr; }
+  .summary-strip > div { border-right: 0; border-bottom: 1px solid var(--border); }
+  .summary-strip > div:last-child { border-bottom: 0; }
+  .info-grid { grid-template-columns: 1fr; }
+}

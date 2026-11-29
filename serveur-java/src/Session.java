@@ -29,6 +29,7 @@ import java.util.regex.Pattern;
  *                                        | ACCES_REFUSE(motif=abonnement)
  * ACCES_ETAGE()                          ETAGE_AUTORISE | ETAGE_VERROUILLE
  * SORTIE(id_adherent, horodatage)        SORTIE_ENREGISTREE(duree)
+ * FERMER()                               AU_REVOIR (puis fermeture de la connexion)
  *
  * Une ligne = un message, au format EXACT des diagrammes applicatifs du rapport.
  * Une instance de Session par client : l'état de la conversation
@@ -268,6 +269,8 @@ class Session {
                 return traiterAccesEtage(args);
             case "SORTIE":
                 return traiterSortie(args);
+            case "FERMER":
+                return traiterFermer(args);
             default:
                 repondre("ERREUR(commande_inconnue)");
                 return true;
@@ -417,6 +420,15 @@ class Session {
             repondre("SORTIE_ENREGISTREE(" + formaterDuree(Duration.between(heureEntree, heureSortie)) + ")");
             return true;
         }
+    }
+
+    // ---------------- FERMER() ----------------
+    private boolean traiterFermer(String[] args) throws IOException {
+        if (!verifierNbArguments(args, 0)) {
+            return true;
+        }
+        repondre("AU_REVOIR");
+        return false;                                  // fin de l'échange : on ferme
     }
 
     // ---------------- utilitaires ----------------

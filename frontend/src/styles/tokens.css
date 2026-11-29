@@ -1,0 +1,26 @@
+:root {
+  /* Colors */
+  --bg: #1f1f1f;
+  --bg-alt: #151515;
+  --card: #2a2a2a;
+  --card-dark: #111111;
+  --border: #3a3a3a;
+  --text: #ffffff;
+  --muted: #a8a8a8;
+  --accent: #eeff00;
+  --success: #7cff6b;
+  --error: #ff6b6b;
+  --warning: #ffb020;
+  --info: #72c5ff;
+
+  --radius: 12px;
+  --pill: 999px;
+  --shadow: 0 18px 48px rgb(0 0 0 / 28%);
+  --glow: 0 0 0 3px rgb(238 255 0 / 18%), 0 0 28px rgb(238 255 0 / 12%);
+  --ease: 200ms ease;
+
+  --nav-h: 76px;
+  --container: 1240px;
+
+  --font: var(--font-roboto), Arial, sans-serif;
+}
