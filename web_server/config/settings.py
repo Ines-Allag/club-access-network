@@ -167,6 +167,10 @@ CORS_ALLOWED_ORIGINS = liste_env(
     "CORS_ALLOWED_ORIGINS", "http://localhost:3000"
 )
 
+CORS_ALLOWED_ORIGIN_REGEXES = [
+    r"^https://stronger-frontend-[a-z0-9-]+\.vercel\.app$",
+]
+
 # Adresse du site, utilisée dans le lien de confirmation
 FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:3000")
 
