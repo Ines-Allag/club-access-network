@@ -1,9 +1,9 @@
 CREATE SCHEMA IF NOT EXISTS club;
 SET search_path TO club;
 
--- ---------------------------------------------------------------------
+
 -- Types Enumérés (ENUMs) / Optionnelle mais rends les tables un peu plus lisible
--- ---------------------------------------------------------------------
+
 CREATE TYPE genre_enum AS ENUM ('F', 'M');
 CREATE TYPE canal_contact_enum AS ENUM ('email', 'telephone');
 CREATE TYPE etat_badge_enum AS ENUM ('Actif', 'Inactif', 'Volé');
@@ -21,9 +21,9 @@ CREATE TYPE statut_reservation_enum AS ENUM ('confirmée', 'annulée', 'en_atten
 CREATE TYPE type_borne_enum AS ENUM ('controle_acces', 'salle_seance');
 CREATE TYPE statut_borne_enum AS ENUM ('active', 'désactivée');
 
--- ---------------------------------------------------------------------
+
 -- Tables
--- ---------------------------------------------------------------------
+
 CREATE TABLE personnel (
     id_pers        INTEGER      PRIMARY KEY
                    CHECK (id_pers > 10000000 AND id_pers < 20000000),
@@ -216,9 +216,9 @@ CREATE TABLE borne (
     emplacement VARCHAR(50)       NOT NULL CHECK (length(trim(emplacement)) > 0)
 );
 
--- ---------------------------------------------------------------------
+
 -- Index
--- ---------------------------------------------------------------------
+
 CREATE INDEX idx_abonnement_adherent ON abonnement(id_adherent);
 CREATE INDEX idx_paiement_abonnement ON paiement(id_abonnement);
 CREATE INDEX idx_seance_salle        ON seance(id_salle);
@@ -227,9 +227,9 @@ CREATE INDEX idx_seance_date         ON seance(date_seance);
 CREATE INDEX idx_presence_adherent   ON presence(id_adherent, date_heure_entree);
 CREATE INDEX idx_adh_entreprise_ent  ON adherent_entreprise(id_entreprise);
 
--- ---------------------------------------------------------------------
+
 -- Déclencheurs d'Exclusivité (Héritage)
--- ---------------------------------------------------------------------
+
 CREATE OR REPLACE FUNCTION check_exclusive() RETURNS trigger AS $$
 DECLARE
     clash boolean;
